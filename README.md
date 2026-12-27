@@ -1,37 +1,46 @@
 # AWS Waste Checker
 
-A small read-only tool that lists unattached EBS volumes and unused Elastic IPs across your enabled AWS regions.
+Finds AWS resources you may be paying for but not using:
+unattached EBS disks and unused Elastic IPs. You get a plain-English report (`report.md`).
 
-## Status
+It only reads your account. It never changes or deletes anything.
 
-- Week 1 (done): find unattached EBS volumes
-- Week 2 (done): find unused Elastic IPs
-- Week 3 (done): plain-English report
-- Next: idle load balancers
+## What you need
 
-Tested only against a simulated AWS (moto), not yet a real account.
+- An AWS account you are allowed to check
+- Permission for `ec2:DescribeRegions`, `ec2:DescribeVolumes`, `ec2:DescribeAddresses`
 
-## Project layout
+## How to use
 
-    src/waste_checker.py       the checker
-    tests/test_with_moto.py    runs the checker against fake resources
-    requirements.txt           Python packages
+### Option 1: AWS CloudShell (easiest, nothing to install)
 
-## Run the test (no AWS account needed)
+1. Sign in to the AWS Console and open **CloudShell** (terminal icon at the top).
+2. Choose **Actions → Upload file** and upload `src/waste_checker.py`.
+3. Run `python3 waste_checker.py`
+4. To keep the report, choose **Actions → Download file** and enter `report.md`.
 
-macOS / Linux:
+### Option 2: Your own computer (macOS / Linux)
+
+Needs Python 3, and the AWS CLI signed in (`aws configure` or `aws configure sso`).
+Run these in the project folder:
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install boto3
+    python3 src/waste_checker.py
+
+### No AWS account? Try the demo
 
     python3 -m venv .venv
     source .venv/bin/activate
     pip install -r requirements.txt
     python3 tests/test_with_moto.py
 
-Expected: 2 fake volumes and 1 fake IP, saved to report.md.
+## Before you delete anything
 
-## Run against real AWS
+Confirm with the owner that each item is unused. Snapshot disks first.
+The report contains your resource details, so share it carefully.
 
-Needs configured credentials with `ec2:DescribeRegions`, `ec2:DescribeVolumes` and `ec2:DescribeAddresses`.
+## Status
 
-    python3 src/waste_checker.py
-
-Check each item is not needed before deleting or releasing it.
+Tested against a simulated AWS (moto), not yet a real account.

@@ -3,7 +3,7 @@
 from datetime import date
 
 import boto3
-from botocore.exceptions import BotoCoreError, ClientError
+from botocore.exceptions import BotoCoreError, ClientError, NoCredentialsError
 
 
 def find_disks(client, region):
@@ -29,7 +29,14 @@ def main(report_path="report.md"):
     ec2 = session.client("ec2", region_name=session.region_name or "ap-south-1")
     disks, ips, errors = [], [], []
 
-    for region in [r["RegionName"] for r in ec2.describe_regions()["Regions"]]:
+    try:
+        regions = [r["RegionName"] for r in ec2.describe_regions()["Regions"]]
+    except NoCredentialsError:
+        raise SystemExit("Not signed in to AWS. See 'How to use' in the README.")
+    except (BotoCoreError, ClientError) as err:
+        raise SystemExit(f"Could not connect to AWS: {err}")
+
+    for region in regions:
         client = session.client("ec2", region_name=region)
         for check, found in ((find_disks, disks), (find_ips, ips)):
             try:
